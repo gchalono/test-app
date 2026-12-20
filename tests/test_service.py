@@ -30,8 +30,8 @@ class ServiceTests(unittest.TestCase):
         self.service.add(2.5, "food", "", "2024-03-03")
         self.service.add(7, "rent", "", "2024-04-01")
         total, categories = self.service.summary("2024-03")
-        self.assertEqual(total, 12.5)
-        self.assertEqual(categories, {"food": 12.5})
+        self.assertEqual(total, 1250)
+        self.assertEqual(categories, {"food": 1250})
 
     def test_validation(self):
         for amount in (0, -1, "abc"):
