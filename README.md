@@ -34,17 +34,27 @@ python -m expense_tracker summary 2024-04
 
 To use a custom file with any command, for example: `python -m expense_tracker --file ~/expenses.json list`.
 
-## Data format
+## Budgets and CSV
 
-The file is a UTF-8 JSON array. Each entry has an integer `id`, positive numeric `amount`, string `category`, string `description`, and ISO date string `date` (`YYYY-MM-DD`). For example:
+Set a monthly category limit, list limits, or delete one:
 
-```json
-[
-  {"id": 1, "amount": 12.5, "category": "food", "description": "Lunch", "date": "2024-04-15"}
-]
+```sh
+python -m expense_tracker budget set food 300
+python -m expense_tracker budget list
+python -m expense_tracker budget delete food
 ```
 
-A missing or empty file is treated as an empty tracker and is created when an expense is saved. Invalid input and malformed data produce a clear error and non-zero exit status.
+Monthly summaries include spending, any budget, and the remaining or overspent amount. Categories compare case-insensitively while preserving their first-seen spelling. Export/import expenses with `python -m expense_tracker export expenses.csv` and `python -m expense_tracker import expenses.csv`.
+
+## Data format and migration
+
+New files are UTF-8 JSON objects containing an `expenses` array and a `budgets` object. Expense amounts are stored as positive integer `amount_cents` (1250 means 12.50); budgets also store integer cents. For example:
+
+```json
+{"expenses": [{"id": 1, "amount_cents": 1250, "category": "food", "description": "Lunch", "date": "2024-04-15"}], "budgets": {}}
+```
+
+Existing JSON array files with numeric `amount` fields continue to load automatically. Their amounts are converted to cents; the new format is written the next time any data is changed. Missing or empty files are treated as an empty tracker. Invalid input and malformed data produce a clear error and non-zero exit status.
 
 ## Tests
 
