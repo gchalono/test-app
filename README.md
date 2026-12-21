@@ -1,55 +1,34 @@
 # Expense Tracker
 
-A Python 3.10+ command-line expense tracker using only the standard library. No installation or third-party packages are required; run it from this repository with `python -m expense_tracker`.
-
-The default data file is `expenses.json` in the current directory. Choose another file with the global `--file PATH` option (also accepted as `--data-file`); put this option before the command.
+A Python 3.10+ command-line expense tracker using only the standard library. Run with `python -m expense_tracker`. The default JSON file is `expenses.json`; use global `--file PATH` before the command to select another.
 
 ## Commands
 
-Add an expense (amount and category are required; description is optional; date defaults to today):
-
 ```sh
 python -m expense_tracker add 12.50 food "Lunch" --date 2024-04-15
-```
-
-List every expense, or filter by category:
-
-```sh
 python -m expense_tracker list
-python -m expense_tracker list --category food
-```
-
-Delete by the expense ID shown in the list:
-
-```sh
+python -m expense_tracker list --category FOOD
 python -m expense_tracker delete 1
-```
-
-Show the total and per-category totals for a month:
-
-```sh
 python -m expense_tracker summary 2024-04
+python -m expense_tracker budget set food 300
+python -m expense_tracker budget list
+python -m expense_tracker budget delete food
+python -m expense_tracker export expenses.csv
+python -m expense_tracker import expenses.csv
 ```
-(`monthly-summary` is also accepted as an alias for `summary`.)
 
-To use a custom file with any command, for example: `python -m expense_tracker --file ~/expenses.json list`.
+Amounts accept at most two decimal places and must be positive. Categories are matched case-insensitively; the first spelling is retained. Budgets are monthly limits, and summaries report spending plus any budget and remaining/overspent amount. CSV uses `id,date,amount,category,description`; imported IDs are ignored and new IDs assigned. Imports are transactional: any invalid row prevents all rows from being imported.
 
-## Data format
+## Data format and migration
 
-The file is a UTF-8 JSON array. Each entry has an integer `id`, positive numeric `amount`, string `category`, string `description`, and ISO date string `date` (`YYYY-MM-DD`). For example:
+Amounts are stored as integer cents. The JSON file contains an `expenses` array and a `budgets` object, for example:
 
 ```json
-[
-  {"id": 1, "amount": 12.5, "category": "food", "description": "Lunch", "date": "2024-04-15"}
-]
+{"expenses":[{"id":1,"amount_cents":1250,"category":"food","description":"Lunch","date":"2024-04-15"}],"budgets":{"food":{"category":"food","amount_cents":30000}}}
 ```
 
-A missing or empty file is treated as an empty tracker and is created when an expense is saved. Invalid input and malformed data produce a clear error and non-zero exit status.
+Existing files containing the legacy expense array with numeric `amount` fields are loaded automatically and converted accurately to cents. The next successful write saves the new format. Malformed, mixed or unknown formats are reported clearly. Writes replace the data file atomically.
 
 ## Tests
 
-Run the standard-library unit tests from the repository root:
-
-```sh
-python -m unittest discover -s tests
-```
+Run `python -m unittest discover -s tests` from the repository root.
