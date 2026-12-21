@@ -19,10 +19,10 @@ class StorageTests(unittest.TestCase):
     def test_round_trip(self):
         with tempfile.TemporaryDirectory() as directory:
             storage = JSONStorage(Path(directory) / "expenses.json")
-            expenses = [Expense(1, 2.5, "food", "lunch", "2024-01-02")]
+            expenses = [Expense(1, 250, "food", "lunch", "2024-01-02")]
             storage.save(expenses)
             self.assertEqual(storage.load(), expenses)
-            self.assertIsInstance(json.loads(storage.path.read_text()), list)
+            self.assertIsInstance(json.loads(storage.path.read_text()), dict)
 
     def test_corrupt_or_invalid_file(self):
         with tempfile.TemporaryDirectory() as directory:
