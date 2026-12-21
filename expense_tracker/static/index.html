@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Personal Finance</title><link rel="stylesheet" href="/static/styles.css"></head><body>
+<header><h1>Personal Finance</h1></header><main>
+<section class="panel"><h2>Add or edit expense</h2><form id="expense-form"><input id="expense-id" type="hidden"><label>Amount <input id="amount" type="number" step="0.01" min="0.01" required></label><label>Category <input id="category" required></label><label>Description <input id="description"></label><label>Date <input id="date" type="date" required></label><button>Save expense</button><button type="button" id="cancel-edit">Cancel</button></form></section>
+<section class="panel"><h2>Expenses</h2><div class="filters"><input id="search" placeholder="Search descriptions"><input id="filter-category" placeholder="Category"><input id="filter-month" type="month"><button id="filter-button">Filter</button></div><div id="expenses"></div></section>
+<section class="panel"><h2>Monthly budget</h2><form id="budget-form"><input id="budget-category" placeholder="Category" required><input id="budget-amount" type="number" min="0.01" step="0.01" placeholder="Amount" required><button>Set budget</button></form><div id="budgets"></div></section>
+<section class="panel"><h2>Monthly spending</h2><label>Month <input id="chart-month" type="month"></label><button id="chart-button">Refresh</button><canvas id="category-chart" width="700" height="240" aria-label="Spending per category"></canvas></section>
+<section class="panel"><h2>Spending over time</h2><label>From <input id="series-from" type="month"></label><label>To <input id="series-to" type="month"></label><button id="series-button">Refresh</button><canvas id="series-chart" width="700" height="240" aria-label="Spending over time"></canvas></section>
+</main><script src="/static/app.js"></script></body></html>

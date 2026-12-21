@@ -1,34 +1,25 @@
-# Expense Tracker
+# Expense Tracker and Personal Finance
 
-A Python 3.10+ command-line expense tracker using only the standard library. Run with `python -m expense_tracker`. The default JSON file is `expenses.json`; use global `--file PATH` before the command to select another.
+A Python 3.10+ CLI and SQLite-backed personal-finance web application. CLI JSON behavior remains available unchanged.
 
-## Commands
+## Installation and startup
 
-```sh
-python -m expense_tracker add 12.50 food "Lunch" --date 2024-04-15
-python -m expense_tracker list
-python -m expense_tracker list --category FOOD
-python -m expense_tracker delete 1
-python -m expense_tracker summary 2024-04
-python -m expense_tracker budget set food 300
-python -m expense_tracker budget list
-python -m expense_tracker budget delete food
-python -m expense_tracker export expenses.csv
-python -m expense_tracker import expenses.csv
-```
+No Python packages are required. Install Node test dependency with `npm install` (Node.js required). Start the web app with `python -m expense_tracker.web --db expenses.sqlite3 --host 127.0.0.1 --port 8000`, then open http://127.0.0.1:8000. The SQLite schema is created on first start.
 
-Amounts accept at most two decimal places and must be positive. Categories are matched case-insensitively; the first spelling is retained. Budgets are monthly limits, and summaries report spending plus any budget and remaining/overspent amount. CSV uses `id,date,amount,category,description`; imported IDs are ignored and new IDs assigned. Imports are transactional: any invalid row prevents all rows from being imported.
+The CLI remains `python -m expense_tracker`, for example `python -m expense_tracker add 12.50 food "Lunch" --date 2024-04-15`. Import its JSON data into SQLite using `python -m expense_tracker.import_json expenses.json --db expenses.sqlite3`. Both current JSON and legacy float-array files are accepted; import is transactional and preserves IDs.
 
-## Data format and migration
+## API reference
 
-Amounts are stored as integer cents. The JSON file contains an `expenses` array and a `budgets` object, for example:
+All endpoints use JSON. Expense fields are `amount` (decimal dollars on writes) or `amount_cents` (integer), `category`, `description`, and `date` (YYYY-MM-DD). Example: `curl -X POST localhost:8000/api/expenses -H 'Content-Type: application/json' -d '{"amount":"12.50","category":"food","description":"Lunch","date":"2024-04-15"}'`.
 
-```json
-{"expenses":[{"id":1,"amount_cents":1250,"category":"food","description":"Lunch","date":"2024-04-15"}],"budgets":{"food":{"category":"food","amount_cents":30000}}}
-```
+* `GET /api/expenses?search=lunch&category=food&from=2024-04-01&to=2024-04-30&month=2024-04&sort=date` lists/filter/sorts; sort is `date` or `amount`.
+* `POST /api/expenses` creates; `GET /api/expenses/{id}` gets; `PUT /api/expenses/{id}` updates; `DELETE /api/expenses/{id}` deletes.
+* `POST /api/budgets` with `{"category":"food","amount":"300"}` sets/updates; `GET /api/budgets` lists; `DELETE /api/budgets/{category}` deletes.
+* `GET /api/summary?month=2024-04` returns total cents and per-category spent/budget/remaining/overspent cents.
+* `GET /api/series?from=2024-01&to=2024-06` returns monthly total cents.
 
-Existing files containing the legacy expense array with numeric `amount` fields are loaded automatically and converted accurately to cents. The next successful write saves the new format. Malformed, mixed or unknown formats are reported clearly. Writes replace the data file atomically.
+Invalid input returns HTTP 400 and `{"error":"..."}`; missing resources return 404. Categories match case-insensitively and preserve first-seen spelling. Amounts are positive and have at most two decimal places.
 
 ## Tests
 
-Run `python -m unittest discover -s tests` from the repository root.
+Install the declared frontend dependency using `npm install`. Run all backend and frontend tests in one command from the repository root: `python -m unittest discover -s tests -v && npm test`.
